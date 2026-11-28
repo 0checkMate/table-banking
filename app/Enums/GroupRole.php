@@ -10,4 +10,15 @@ enum GroupRole: string
     case Treasurer = 'treasurer';
     case Secretary = 'secretary';
     case Member = 'member';
+
+    /**
+     * @return list<GroupPermission>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::Admin, self::Treasurer => [GroupPermission::RecordContribution],
+            self::Secretary, self::Member => [],
+        };
+    }
 }
