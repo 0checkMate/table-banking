@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use InvalidArgumentException;
+
+final readonly class Money
+{
+    private function __construct(public int $minorUnits) {}
+
+    public static function fromDecimalString(string $value): self
+    {
+        if (preg_match('/^(\d{1,12})(?:\.(\d{1,2}))?$/D', $value, $parts) !== 1) {
+            throw new InvalidArgumentException('Amount must be a number with at most two decimal places.');
+        }
+
+        $fraction = str_pad($parts[2] ?? '', 2, '0');
+
+        return new self((int) ($parts[1].$fraction));
+    }
+}
