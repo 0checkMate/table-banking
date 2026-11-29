@@ -7,6 +7,7 @@ namespace App\Actions\Ledger;
 use App\Enums\LedgerDirection;
 use App\Enums\LedgerEntryType;
 use App\Enums\MemberStatus;
+use App\Exceptions\DuplicateReferenceException;
 use App\Models\LedgerEntry;
 use App\Models\Member;
 use App\Models\User;
@@ -42,7 +43,7 @@ final class RecordContribution
         return DB::transaction(function () use ($member, $amount, $occurredOn, $recordedBy, $reference): LedgerEntry {
             if ($reference !== null && LedgerEntry::where('type', LedgerEntryType::Contribution)
                 ->where('reference', $reference)->exists()) {
-                throw new DomainException('This payment reference has already been recorded.');
+                throw new DuplicateReferenceException('This payment reference has already been recorded.');
             }
 
             return LedgerEntry::create([
