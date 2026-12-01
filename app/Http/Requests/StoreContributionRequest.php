@@ -53,7 +53,7 @@ final class StoreContributionRequest extends FormRequest
                 },
             ],
             'occurred_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'reference' => ['nullable', 'string', 'max:64'],
+            'reference' => ['nullable', 'string', 'max:40'],
         ];
     }
 }

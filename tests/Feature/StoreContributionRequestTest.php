@@ -100,8 +100,13 @@ it('rejects a malformed date', function (string $date) {
 ]);
 
 it('rejects an over-long reference', function () {
-    expect(contributionErrorKeys(contributionInput($this->member, ['reference' => str_repeat('A', 65)])))
+    expect(contributionErrorKeys(contributionInput($this->member, ['reference' => str_repeat('A', 41)])))
         ->toContain('reference');
+});
+
+it('accepts a reference at the column limit', function () {
+    expect(contributionErrorKeys(contributionInput($this->member, ['reference' => str_repeat('A', 40)])))
+        ->not->toContain('reference');
 });
 
 it('authorises by permission', function (GroupRole $role, bool $allowed) {
