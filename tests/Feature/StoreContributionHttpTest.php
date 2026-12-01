@@ -115,3 +115,25 @@ it('rejects an invalid amount', function () {
 
     $this->assertDatabaseCount('ledger_entries', 0);
 });
+
+it('shows a confirmation after a contribution is recorded', function () {
+    [$user, , $payer] = httpContributionContext(GroupRole::Treasurer);
+
+    $this->actingAs($user)
+        ->followingRedirects()
+        ->post('/contributions', httpContributionPayload($payer))
+        ->assertSee('Contribution recorded.');
+});
+
+it('shows the record contribution link only to permitted roles', function (GroupRole $role, bool $visible) {
+    [$user] = httpContributionContext($role);
+
+    $response = $this->actingAs($user)->get('/dashboard')->assertOk();
+
+    $visible
+        ? $response->assertSee(route('contributions.create'))
+        : $response->assertDontSee(route('contributions.create'));
+})->with([
+    'treasurer' => [GroupRole::Treasurer, true],
+    'secretary' => [GroupRole::Secretary, false],
+]);

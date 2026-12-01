@@ -15,6 +15,11 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @can('recordContribution', App\Models\LedgerEntry::class)
+                        <x-nav-link :href="route('contributions.create')" :active="request()->routeIs('contributions.create')">
+                            {{ __('Record contribution') }}
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -84,6 +89,12 @@
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
 
+                    @can('recordContribution', App\Models\LedgerEntry::class)
+                        <x-nav-link :href="route('contributions.create')" :active="request()->routeIs('contributions.create')">
+                            {{ __('Record contribution') }}
+                        </x-nav-link>
+                    @endcan
+                                    
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
