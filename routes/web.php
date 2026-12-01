@@ -3,6 +3,7 @@
 use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreContributionController;
+use App\Http\Controllers\SwitchGroupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,6 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/contributions/create', CreateContributionController::class)->name('contributions.create');
     Route::post('/contributions', StoreContributionController::class)->name('contributions.store');
+    Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 
 require __DIR__.'/auth.php';

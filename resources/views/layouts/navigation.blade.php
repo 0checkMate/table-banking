@@ -20,6 +20,7 @@
                             {{ __('Record contribution') }}
                         </x-nav-link>
                     @endcan
+                    @include('layouts.group-switcher', ['idSuffix' => 'desktop'])
                 </div>
             </div>
 
@@ -94,7 +95,8 @@
                             {{ __('Record contribution') }}
                         </x-nav-link>
                     @endcan
-                                    
+                    @include('layouts.group-switcher', ['idSuffix' => 'mobile'])
+
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
