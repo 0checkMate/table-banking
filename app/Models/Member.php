@@ -14,7 +14,6 @@ class Member extends Model
     use HasFactory;
 
     protected $fillable = [
-        'group_id',
         'user_id',
         'name',
         'phone',
