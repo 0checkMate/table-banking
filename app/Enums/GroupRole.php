@@ -17,8 +17,24 @@ enum GroupRole: string
     public function permissions(): array
     {
         return match ($this) {
-            self::Admin, self::Treasurer => [GroupPermission::RecordContribution],
-            self::Secretary, self::Member => [],
+            self::Admin => [
+                GroupPermission::RecordContribution,
+                GroupPermission::ApproveLoan,
+                GroupPermission::RequestLoan,
+            ],
+            self::Treasurer => [
+                GroupPermission::RecordContribution,
+                GroupPermission::ApproveLoan,
+                GroupPermission::DisburseLoan,
+                GroupPermission::RequestLoan,
+            ],
+            self::Secretary => [
+                GroupPermission::ApproveLoan,
+                GroupPermission::RequestLoan,
+            ],
+            self::Member => [
+                GroupPermission::RequestLoan,
+            ],
         };
     }
 }
