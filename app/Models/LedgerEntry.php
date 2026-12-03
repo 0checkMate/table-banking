@@ -25,6 +25,7 @@ class LedgerEntry extends Model
         'occurred_on',
         'recorded_by',
         'reverses_entry_id',
+        'loan_id',
     ];
 
     protected function casts(): array
