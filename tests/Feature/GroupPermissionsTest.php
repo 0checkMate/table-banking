@@ -50,3 +50,21 @@ it('does not duplicate permissions when provisioning runs again', function () {
 
     expect(Permission::where('name', GroupPermission::RecordContribution->value)->count())->toBe(1);
 });
+
+it('grants loan permissions by role', function (GroupRole $role, array $expected) {
+    $group = Group::factory()->create();
+    $user = User::factory()->create();
+
+    setPermissionsTeamId($group->id);
+    $user->assignRole($role->value);
+
+    foreach ([GroupPermission::RequestLoan, GroupPermission::ApproveLoan, GroupPermission::DisburseLoan] as $permission) {
+        expect($user->hasPermissionTo($permission->value))
+            ->toBe(in_array($permission, $expected, true), $role->value.' / '.$permission->value);
+    }
+})->with([
+    'admin' => [GroupRole::Admin, [GroupPermission::RequestLoan, GroupPermission::ApproveLoan]],
+    'treasurer' => [GroupRole::Treasurer, [GroupPermission::RequestLoan, GroupPermission::ApproveLoan, GroupPermission::DisburseLoan]],
+    'secretary' => [GroupRole::Secretary, [GroupPermission::RequestLoan, GroupPermission::ApproveLoan]],
+    'member' => [GroupRole::Member, [GroupPermission::RequestLoan]],
+]);
