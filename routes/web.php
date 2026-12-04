@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\CreateContributionController;
+use App\Http\Controllers\CreateLoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreContributionController;
+use App\Http\Controllers\StoreLoanController;
 use App\Http\Controllers\SwitchGroupController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/contributions/create', CreateContributionController::class)->name('contributions.create');
     Route::post('/contributions', StoreContributionController::class)->name('contributions.store');
+    Route::get('/loans/create', CreateLoanController::class)->name('loans.create');
+    Route::post('/loans', StoreLoanController::class)->name('loans.store');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 
