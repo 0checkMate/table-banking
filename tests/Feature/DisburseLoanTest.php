@@ -17,6 +17,7 @@ use App\Models\Member;
 use App\Models\User;
 use App\Services\Ledger\CashPosition;
 use App\Support\CurrentGroup;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
@@ -216,3 +217,18 @@ it('rejects a loan that belongs to another group', function () {
 
     $this->action->handle($foreignLoan, $this->treasurer);
 })->throws(LoanDisbursementRejected::class);
+
+it('locks the group row before any other disbursement query', function () {
+    DB::enableQueryLog();
+
+    $this->action->handle($this->loan, $this->treasurer);
+
+    $queries = collect(DB::getQueryLog())
+        ->pluck('query')
+        ->map(fn (string $sql): string => strtolower($sql))
+        ->values();
+
+    expect($queries->first())
+        ->toContain('from `groups`')
+        ->toContain('for update');
+});
