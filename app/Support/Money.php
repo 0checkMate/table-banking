@@ -20,4 +20,16 @@ final readonly class Money
 
         return new self((int) ($parts[1].$fraction));
     }
+
+    public static function format(int $minorUnits): string
+    {
+        if ($minorUnits < 0) {
+            throw new InvalidArgumentException('Amount must not be negative.');
+        }
+
+        $whole = (string) intdiv($minorUnits, 100);
+        $fraction = str_pad((string) ($minorUnits % 100), 2, '0', STR_PAD_LEFT);
+
+        return preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $whole).'.'.$fraction;
+    }
 }

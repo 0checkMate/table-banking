@@ -20,6 +20,11 @@
                             {{ __('Record contribution') }}
                         </x-nav-link>
                     @endcan
+                    @can('viewAny', App\Models\Loan::class)
+                        <x-nav-link :href="route('loans.index')" :active="request()->routeIs('loans.*')">
+                            {{ __('Loans') }}
+                        </x-nav-link>
+                    @endcan
                     @include('layouts.group-switcher', ['idSuffix' => 'desktop'])
                 </div>
             </div>
@@ -91,9 +96,14 @@
                 </x-responsive-nav-link>
 
                     @can('recordContribution', App\Models\LedgerEntry::class)
-                        <x-nav-link :href="route('contributions.create')" :active="request()->routeIs('contributions.create')">
+                        <x-responsive-nav-link :href="route('contributions.create')" :active="request()->routeIs('contributions.create')">
                             {{ __('Record contribution') }}
-                        </x-nav-link>
+                        </x-responsive-nav-link>
+                    @endcan
+                    @can('viewAny', App\Models\Loan::class)
+                        <x-responsive-nav-link :href="route('loans.index')" :active="request()->routeIs('loans.*')">
+                            {{ __('Loans') }}
+                        </x-responsive-nav-link>
                     @endcan
                     @include('layouts.group-switcher', ['idSuffix' => 'mobile'])
 
