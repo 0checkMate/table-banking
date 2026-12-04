@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateLoanController;
+use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreLoanController;
@@ -24,6 +25,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/contributions', StoreContributionController::class)->name('contributions.store');
     Route::get('/loans/create', CreateLoanController::class)->name('loans.create');
     Route::post('/loans', StoreLoanController::class)->name('loans.store');
+    Route::post('/loans/{loan}/decision', DecideLoanController::class)
+        ->whereNumber('loan')
+        ->name('loans.decide');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 
