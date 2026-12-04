@@ -10,6 +10,7 @@ use App\Enums\LedgerEntryType;
 use App\Enums\LoanStatus;
 use App\Enums\MemberStatus;
 use App\Exceptions\LoanDisbursementRejected;
+use App\Models\Group;
 use App\Models\LedgerEntry;
 use App\Models\Loan;
 use App\Models\LoanInstallment;
@@ -39,6 +40,14 @@ final class DisburseLoan
         }
 
         return DB::transaction(function () use ($loan, $disburser): Loan {
+            // Serialise all disbursements within one group. The cash and limit
+            // checks below read group-wide figures, so the row lock on the loan
+            // alone cannot stop two different loans from both passing them.
+            // Lock order is always group first, then loan, to rule out deadlocks.
+            // This must stay the first statement: under REPEATABLE READ the
+            // snapshot is taken at the first non-locking read, and it has to be
+            // taken after the lock is held so the checks see committed data.
+            Group::query()->whereKey($this->currentGroup->id())->lockForUpdate()->firstOrFail();
             // Lock the loan row so two simultaneous disbursements cannot both
             // pass the status check. Single-process tests cannot demonstrate
             // this property; it is guaranteed by the lock.
