@@ -12,6 +12,13 @@ final class LoanPolicy
 {
     public function __construct(private readonly CurrentGroup $currentGroup) {}
 
+    public function viewAny(User $user): bool
+    {
+        // SetCurrentGroup resolves a group only from ACTIVE memberships (decision 13),
+        // so a non-null current group is the proof of active membership.
+        return $this->currentGroup->id() !== null;
+    }
+
     public function requestLoan(User $user): bool
     {
         return $this->holds($user, GroupPermission::RequestLoan);

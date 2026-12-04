@@ -4,6 +4,7 @@ use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateLoanController;
 use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
+use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreLoanController;
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/contributions/create', CreateContributionController::class)->name('contributions.create');
     Route::post('/contributions', StoreContributionController::class)->name('contributions.store');
+    Route::get('/loans', ListLoansController::class)->name('loans.index');
     Route::get('/loans/create', CreateLoanController::class)->name('loans.create');
     Route::post('/loans', StoreLoanController::class)->name('loans.store');
     Route::post('/loans/{loan}/decision', DecideLoanController::class)
