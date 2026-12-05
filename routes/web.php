@@ -8,6 +8,7 @@ use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreLoanController;
+use App\Http\Controllers\StoreRepaymentController;
 use App\Http\Controllers\SwitchGroupController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/loans/{loan}/disbursement', DisburseLoanController::class)
         ->whereNumber('loan')
         ->name('loans.disburse');
+    Route::post('/loans/{loan}/repayments', StoreRepaymentController::class)
+        ->whereNumber('loan')
+        ->name('loans.repay');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 

@@ -22,6 +22,10 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
             <x-input-error :messages="$errors->get('decision')" />
             <x-input-error :messages="$errors->get('disbursement')" />
+            <x-input-error :messages="$errors->get('repayment')" />
+            <x-input-error :messages="$errors->get('amount')" />
+            <x-input-error :messages="$errors->get('occurred_on')" />
+            <x-input-error :messages="$errors->get('reference')" />
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
                 @forelse ($loans as $loan)
@@ -69,6 +73,17 @@
                                     <form method="POST" action="{{ route('loans.disburse', $loan) }}">
                                         @csrf
                                         <button type="submit" class="text-indigo-700 hover:underline">{{ __('Disburse') }}</button>
+                                    </form>
+                                @endcan
+                            @endif
+                            @if ($loan->status === LoanStatus::Disbursed && ! $ownLoan)
+                                @can('recordRepayment', Loan::class)
+                                    <form method="POST" action="{{ route('loans.repay', $loan) }}" class="mt-2 flex flex-wrap items-center gap-2">
+                                        @csrf
+                                        <input type="text" name="amount" inputmode="decimal" placeholder="{{ __('Amount') }}" required class="w-28 rounded-md border-gray-300 text-sm">
+                                        <input type="date" name="occurred_on" value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" required class="rounded-md border-gray-300 text-sm">
+                                        <input type="text" name="reference" maxlength="40" placeholder="{{ __('M-Pesa code') }}" class="w-32 rounded-md border-gray-300 text-sm">
+                                        <button type="submit" class="text-indigo-700 hover:underline">{{ __('Record repayment') }}</button>
                                     </form>
                                 @endcan
                             @endif
