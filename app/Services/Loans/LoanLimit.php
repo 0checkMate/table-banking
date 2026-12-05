@@ -9,7 +9,9 @@ use App\Enums\LedgerEntryType;
 use App\Enums\LoanStatus;
 use App\Models\LedgerEntry;
 use App\Models\Loan;
+use App\Models\LoanInstallment;
 use App\Models\Member;
+use App\Models\RepaymentAllocation;
 use App\Support\CurrentGroup;
 use DomainException;
 
@@ -46,17 +48,29 @@ final class LoanLimit
     }
 
     /**
-     * Disbursed principal not yet repaid. Repayments do not exist yet, so
-     * this is disbursed principal only; the repayments branch must extend it.
+     * Disbursed principal not yet repaid: principal of the member's disbursed
+     * loans, less the principal already allocated to their installments.
+     * Closed loans are excluded, so a fully repaid loan counts for nothing.
      */
     public function outstandingPrincipal(Member $member): int
     {
         $this->guard($member);
 
-        return (int) Loan::query()
+        $disbursed = (int) Loan::query()
             ->where('member_id', $member->id)
             ->where('status', LoanStatus::Disbursed)
             ->sum('principal');
+
+        $repaid = (int) RepaymentAllocation::query()
+            ->whereIn('loan_installment_id', LoanInstallment::query()
+                ->select('id')
+                ->whereIn('loan_id', Loan::query()
+                    ->select('id')
+                    ->where('member_id', $member->id)
+                    ->where('status', LoanStatus::Disbursed)))
+            ->sum('principal_paid');
+
+        return max(0, $disbursed - $repaid);
     }
 
     /** (multiplier x savings) minus outstanding principal, never below zero. */
