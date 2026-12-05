@@ -34,6 +34,11 @@ final class LoanPolicy
         return $this->holds($user, GroupPermission::DisburseLoan);
     }
 
+    public function recordRepayment(User $user): bool
+    {
+        return $this->holds($user, GroupPermission::RecordRepayment);
+    }
+
     private function holds(User $user, GroupPermission $permission): bool
     {
         if ($this->currentGroup->id() === null) {
