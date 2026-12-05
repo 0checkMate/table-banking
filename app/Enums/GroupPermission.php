@@ -11,4 +11,5 @@ enum GroupPermission: string
     case ApproveLoan = 'loans.approve';
     case DisburseLoan = 'loans.disburse';
     case RecordRepayment = 'loans.record_repayment';
+    case ViewRepayments = 'loans.view_repayments';
 }

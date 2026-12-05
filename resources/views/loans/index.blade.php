@@ -58,6 +58,10 @@
                         <td class="px-4 py-3">{{ $loan->requested_on?->format('d M Y') }}</td>
                         <td class="px-4 py-3">{{ $loan->approvals_count }} of {{ $approvalsRequired }} approvals</td>
                         <td class="px-4 py-3">
+                            @can('viewRepayments', $loan)
+                                <a href="{{ route('loans.show', $loan) }}" class="text-indigo-700 hover:underline">{{ __('View') }}</a>
+                            @endcan
+
                             @if ($loan->status === LoanStatus::Requested && ! $ownLoan)
                                 @can('decideLoan', Loan::class)
                                     <form method="POST" action="{{ route('loans.decide', $loan) }}" class="inline-flex gap-2">

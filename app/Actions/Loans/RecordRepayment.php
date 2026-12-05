@@ -12,10 +12,10 @@ use App\Enums\MemberStatus;
 use App\Exceptions\RepaymentRejected;
 use App\Models\LedgerEntry;
 use App\Models\Loan;
-use App\Models\LoanInstallment;
 use App\Models\Member;
 use App\Models\RepaymentAllocation;
 use App\Models\User;
+use App\Services\Loans\LoanBalance;
 use App\Support\CurrentGroup;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +23,10 @@ use Spatie\Permission\PermissionRegistrar;
 
 final class RecordRepayment
 {
-    public function __construct(private readonly CurrentGroup $currentGroup) {}
+    public function __construct(
+        private readonly CurrentGroup $currentGroup,
+        private readonly LoanBalance $loanBalance,
+    ) {}
 
     /**
      * Records one incoming ledger entry for the payment received and allocates
@@ -68,8 +71,8 @@ final class RecordRepayment
                 throw new RepaymentRejected('This reference has already been used for a repayment.');
             }
 
-            $remaining = $this->remainingPerInstallment($locked);
-            $totalOwed = array_sum(array_map(fn (array $r): int => $r['interest'] + $r['principal'], $remaining));
+            $balance = $this->loanBalance->for($locked);
+            $totalOwed = $balance['total_remaining'];
 
             if ($amount > $totalOwed) {
                 throw new RepaymentRejected('The payment exceeds the amount still owed on this loan.');
@@ -88,21 +91,21 @@ final class RecordRepayment
 
             $unallocated = $amount;
 
-            foreach ($remaining as $installmentId => $owed) {
+            foreach ($balance['installments'] as $row) {
                 if ($unallocated === 0) {
                     break;
                 }
 
-                $interest = min($unallocated, $owed['interest']);
+                $interest = min($unallocated, $row['interest_remaining']);
                 $unallocated -= $interest;
 
-                $principal = min($unallocated, $owed['principal']);
+                $principal = min($unallocated, $row['principal_remaining']);
                 $unallocated -= $principal;
 
                 if ($interest + $principal > 0) {
                     RepaymentAllocation::create([
                         'ledger_entry_id' => $entry->id,
-                        'loan_installment_id' => $installmentId,
+                        'loan_installment_id' => $row['installment_id'],
                         'interest_paid' => $interest,
                         'principal_paid' => $principal,
                     ]);
@@ -115,40 +118,6 @@ final class RecordRepayment
 
             return $entry;
         });
-    }
-
-    /**
-     * Interest and principal still owed per installment, oldest first,
-     * derived from the schedule less allocations (never stored).
-     *
-     * @return array<int, array{interest: int, principal: int}>
-     */
-    private function remainingPerInstallment(Loan $loan): array
-    {
-        $installments = LoanInstallment::query()
-            ->where('loan_id', $loan->id)
-            ->orderBy('sequence')
-            ->get();
-
-        $paid = RepaymentAllocation::query()
-            ->whereIn('loan_installment_id', $installments->pluck('id'))
-            ->selectRaw('loan_installment_id, SUM(interest_paid) as interest, SUM(principal_paid) as principal')
-            ->groupBy('loan_installment_id')
-            ->get()
-            ->keyBy('loan_installment_id');
-
-        $remaining = [];
-
-        foreach ($installments as $installment) {
-            $row = $paid->get($installment->id);
-
-            $remaining[$installment->id] = [
-                'interest' => $installment->interest_due - (int) ($row?->interest ?? 0),
-                'principal' => $installment->principal_due - (int) ($row?->principal ?? 0),
-            ];
-        }
-
-        return $remaining;
     }
 
     /**

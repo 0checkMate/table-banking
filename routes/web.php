@@ -6,6 +6,7 @@ use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
 use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShowLoanController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreLoanController;
 use App\Http\Controllers\StoreRepaymentController;
@@ -29,6 +30,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/loans', ListLoansController::class)->name('loans.index');
     Route::get('/loans/create', CreateLoanController::class)->name('loans.create');
     Route::post('/loans', StoreLoanController::class)->name('loans.store');
+    Route::get('/loans/{loan}', ShowLoanController::class)
+        ->whereNumber('loan')
+        ->name('loans.show');
     Route::post('/loans/{loan}/decision', DecideLoanController::class)
         ->whereNumber('loan')
         ->name('loans.decide');
