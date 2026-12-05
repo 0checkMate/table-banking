@@ -68,3 +68,18 @@ it('grants loan permissions by role', function (GroupRole $role, array $expected
     'secretary' => [GroupRole::Secretary, [GroupPermission::RequestLoan, GroupPermission::ApproveLoan]],
     'member' => [GroupRole::Member, [GroupPermission::RequestLoan]],
 ]);
+
+it('grants repayment recording by role', function (GroupRole $role, bool $allowed) {
+    $group = Group::factory()->create();
+    $user = User::factory()->create();
+
+    setPermissionsTeamId($group->id);
+    $user->assignRole($role->value);
+
+    expect($user->hasPermissionTo(GroupPermission::RecordRepayment->value))->toBe($allowed);
+})->with([
+    'admin' => [GroupRole::Admin, true],
+    'treasurer' => [GroupRole::Treasurer, true],
+    'secretary' => [GroupRole::Secretary, false],
+    'member' => [GroupRole::Member, false],
+]);

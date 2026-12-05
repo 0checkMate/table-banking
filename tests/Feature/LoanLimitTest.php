@@ -8,7 +8,9 @@ use App\Enums\LoanStatus;
 use App\Models\Group;
 use App\Models\LedgerEntry;
 use App\Models\Loan;
+use App\Models\LoanInstallment;
 use App\Models\Member;
+use App\Models\RepaymentAllocation;
 use App\Models\User;
 use App\Services\Loans\LoanLimit;
 use App\Support\CurrentGroup;
@@ -143,3 +145,75 @@ it('rejects a member outside the current group', function () {
 
     $this->limit->available($foreign);
 })->throws(DomainException::class);
+
+function loanLimitRepayment(
+    Loan $loan,
+    User $recorder,
+    int $principalPaid,
+    int $interestPaid = 0,
+    int $sequence = 1,
+): RepaymentAllocation {
+    $installment = LoanInstallment::factory()->create([
+        'loan_id' => $loan->id,
+        'sequence' => $sequence,
+    ]);
+
+    $entry = LedgerEntry::create([
+        'member_id' => $loan->member_id,
+        'loan_id' => $loan->id,
+        'type' => LedgerEntryType::Repayment,
+        'direction' => LedgerDirection::In,
+        'amount' => $principalPaid + $interestPaid,
+        'reference' => null,
+        'occurred_on' => now()->toDateString(),
+        'recorded_by' => $recorder->id,
+    ]);
+
+    return RepaymentAllocation::create([
+        'ledger_entry_id' => $entry->id,
+        'loan_installment_id' => $installment->id,
+        'interest_paid' => $interestPaid,
+        'principal_paid' => $principalPaid,
+    ]);
+}
+
+it('subtracts principal repaid from outstanding principal', function () {
+    $loan = loanLimitDisbursedLoan($this->member, 100000);
+    loanLimitRepayment($loan, $this->recorder, 40000);
+
+    expect($this->limit->outstandingPrincipal($this->member))->toBe(60000);
+});
+
+it('sums principal repaid across several installments', function () {
+    $loan = loanLimitDisbursedLoan($this->member, 100000);
+    loanLimitRepayment($loan, $this->recorder, 20000, 0, 1);
+    loanLimitRepayment($loan, $this->recorder, 25000, 0, 2);
+
+    expect($this->limit->outstandingPrincipal($this->member))->toBe(55000);
+});
+
+it('does not reduce outstanding principal by interest paid', function () {
+    $loan = loanLimitDisbursedLoan($this->member, 100000);
+    loanLimitRepayment($loan, $this->recorder, 0, 5000);
+
+    expect($this->limit->outstandingPrincipal($this->member))->toBe(100000);
+});
+
+it('ignores repayments made on another member\'s loan', function () {
+    $other = Member::factory()->for($this->group)->create();
+    $otherLoan = loanLimitDisbursedLoan($other, 100000);
+    loanLimitRepayment($otherLoan, $this->recorder, 100000);
+
+    loanLimitDisbursedLoan($this->member, 70000);
+
+    expect($this->limit->outstandingPrincipal($this->member))->toBe(70000);
+});
+
+it('restores available limit as principal is repaid', function () {
+    loanLimitContribution($this->member, $this->recorder, 100000);
+    $loan = loanLimitDisbursedLoan($this->member, 100000);
+    loanLimitRepayment($loan, $this->recorder, 40000);
+
+    // Ceiling 3 x 100000 = 300000, outstanding 60000.
+    expect($this->limit->available($this->member))->toBe(240000);
+});
