@@ -83,3 +83,18 @@ it('grants repayment recording by role', function (GroupRole $role, bool $allowe
     'secretary' => [GroupRole::Secretary, false],
     'member' => [GroupRole::Member, false],
 ]);
+
+it('grants repayment history viewing by role', function (GroupRole $role, bool $allowed) {
+    $group = Group::factory()->create();
+    $user = User::factory()->create();
+
+    setPermissionsTeamId($group->id);
+    $user->assignRole($role->value);
+
+    expect($user->hasPermissionTo(GroupPermission::ViewRepayments->value))->toBe($allowed);
+})->with([
+    'admin' => [GroupRole::Admin, true],
+    'treasurer' => [GroupRole::Treasurer, true],
+    'secretary' => [GroupRole::Secretary, false],
+    'member' => [GroupRole::Member, false],
+]);
