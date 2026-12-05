@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\GroupPermission;
+use App\Models\Loan;
 use App\Models\User;
 use App\Support\CurrentGroup;
 
@@ -37,6 +38,21 @@ final class LoanPolicy
     public function recordRepayment(User $user): bool
     {
         return $this->holds($user, GroupPermission::RecordRepayment);
+    }
+
+    public function viewRepayments(User $user, Loan $loan): bool
+    {
+        if ($this->currentGroup->id() === null) {
+            return false;
+        }
+
+        if ($this->holds($user, GroupPermission::ViewRepayments)) {
+            return true;
+        }
+
+        // Ownership rule (decision 59): the borrower may view their own loan.
+        // Compared by user id; a member with no linked user (null) never matches.
+        return $loan->member->user_id === $user->id;
     }
 
     private function holds(User $user, GroupPermission $permission): bool
