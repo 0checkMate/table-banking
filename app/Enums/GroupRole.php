@@ -18,6 +18,7 @@ enum GroupRole: string
     {
         return match ($this) {
             self::Admin => [
+                GroupPermission::ManageMembers,
                 GroupPermission::RecordContribution,
                 GroupPermission::RecordRepayment,
                 GroupPermission::ViewRepayments,
@@ -33,6 +34,7 @@ enum GroupRole: string
                 GroupPermission::RequestLoan,
             ],
             self::Secretary => [
+                GroupPermission::ManageMembers,
                 GroupPermission::ApproveLoan,
                 GroupPermission::RequestLoan,
             ],
