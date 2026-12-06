@@ -164,3 +164,26 @@ it('does not expose the borrower phone number', function () {
         ->assertSee('Wanjiru Borrower')
         ->assertDontSee('+254712345678');
 });
+
+it('states the total still owed in the summary above the schedule table', function () {
+    [, $loan, , $treasurer] = repaymentHistoryShowContext();
+
+    $this->actingAs($treasurer)
+        ->get("/loans/{$loan->id}")
+        ->assertOk()
+        ->assertSeeInOrder(['Total still owed', '<table'], false);
+});
+
+it('does not show a total still owed for a loan without a schedule', function () {
+    [, $loan, , $treasurer] = repaymentHistoryShowContext(
+        status: LoanStatus::Approved,
+        withInstallment: false,
+        paid: false,
+    );
+
+    $this->actingAs($treasurer)
+        ->get("/loans/{$loan->id}")
+        ->assertOk()
+        ->assertSee('This loan has no repayment schedule yet.')
+        ->assertDontSee('Total still owed');
+});

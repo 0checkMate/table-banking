@@ -33,6 +33,20 @@
                         <dt class="text-gray-600">{{ __('Status') }}</dt>
                         <dd class="font-medium">{{ $status->name }}</dd>
                     </div>
+                    @if (count($balance['installments']) > 0)
+                        <div>
+                            <dt class="text-gray-600">{{ __('Principal remaining') }} ({{ $currency }})</dt>
+                            <dd class="font-medium">{{ Money::format($balance['principal_remaining']) }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-600">{{ __('Interest remaining') }} ({{ $currency }})</dt>
+                            <dd class="font-medium">{{ Money::format($balance['interest_remaining']) }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-600">{{ __('Total still owed') }} ({{ $currency }})</dt>
+                            <dd class="font-medium">{{ Money::format($balance['total_remaining']) }}</dd>
+                        </div>
+                    @endif
                 </dl>
             </div>
 
@@ -57,7 +71,7 @@
                             @foreach ($balance['installments'] as $row)
                                 <tr>
                                     <td class="px-4 py-3">{{ $row['sequence'] }}</td>
-                                    <td class="px-4 py-3">{{ $row['due_on']->format('d M Y') }}</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">{{ $row['due_on']->format('d M Y') }}</td>
                                     <td class="px-4 py-3">{{ Money::format($row['principal_due']) }}</td>
                                     <td class="px-4 py-3">{{ Money::format($row['principal_paid']) }}</td>
                                     <td class="px-4 py-3">{{ Money::format($row['principal_remaining']) }}</td>
@@ -67,18 +81,6 @@
                                 </tr>
                             @endforeach
                         </tbody>
-                        <tfoot class="bg-gray-50 font-medium text-gray-900">
-                            <tr>
-                                <td class="px-4 py-3" colspan="4">{{ __('Total remaining') }} ({{ $currency }})</td>
-                                <td class="px-4 py-3">{{ Money::format($balance['principal_remaining']) }}</td>
-                                <td class="px-4 py-3" colspan="2"></td>
-                                <td class="px-4 py-3">{{ Money::format($balance['interest_remaining']) }}</td>
-                            </tr>
-                            <tr>
-                                <td class="px-4 py-3" colspan="7">{{ __('Total still owed') }} ({{ $currency }})</td>
-                                <td class="px-4 py-3">{{ Money::format($balance['total_remaining']) }}</td>
-                            </tr>
-                        </tfoot>
                     </table>
                 @endif
             </div>
