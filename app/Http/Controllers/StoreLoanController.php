@@ -38,6 +38,6 @@ final class StoreLoanController extends Controller
             throw ValidationException::withMessages(['loan' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard')->with('status', 'Loan request submitted.');
+        return redirect()->route('loans.index')->with('banner', 'Loan request submitted.');
     }
 }

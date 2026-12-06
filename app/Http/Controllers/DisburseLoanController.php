@@ -24,6 +24,6 @@ final class DisburseLoanController extends Controller
             throw ValidationException::withMessages(['disbursement' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard')->with('status', 'Loan disbursed.');
+        return redirect()->route('loans.index')->with('banner', 'Loan disbursed.');
     }
 }

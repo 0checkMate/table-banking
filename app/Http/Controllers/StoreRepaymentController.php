@@ -31,6 +31,6 @@ final class StoreRepaymentController extends Controller
             throw ValidationException::withMessages(['repayment' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard')->with('status', 'Repayment recorded.');
+        return redirect()->route('loans.show', $loan)->with('banner', 'Repayment recorded.');
     }
 }

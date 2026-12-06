@@ -79,8 +79,8 @@ it('records one approval without approving the loan before the quorum', function
 
     $this->actingAs($treasurer)
         ->post("/loans/{$loan->id}/decision", decideLoanHttpPayload(ApprovalDecision::Approved))
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status');
+        ->assertRedirect(route('loans.index'))
+        ->assertSessionHas('banner');
 
     $this->assertDatabaseHas('loan_approvals', [
         'loan_id' => $loan->id,
@@ -107,7 +107,7 @@ it('rejects the loan on a single rejection', function () {
 
     $this->actingAs($treasurer)
         ->post("/loans/{$loan->id}/decision", decideLoanHttpPayload(ApprovalDecision::Rejected))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('loans.index'));
 
     $this->assertDatabaseHas('loans', ['id' => $loan->id, 'status' => LoanStatus::Rejected->value]);
 });

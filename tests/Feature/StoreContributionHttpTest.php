@@ -71,8 +71,8 @@ it('lets a treasurer record a contribution', function () {
 
     $this->actingAs($user)
         ->post('/contributions', httpContributionPayload($payer))
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status');
+        ->assertRedirect(route('contributions.create'))
+        ->assertSessionHas('banner');
 
     $this->assertDatabaseCount('ledger_entries', 1);
     $this->assertDatabaseHas('ledger_entries', [
@@ -122,7 +122,8 @@ it('shows a confirmation after a contribution is recorded', function () {
     $this->actingAs($user)
         ->followingRedirects()
         ->post('/contributions', httpContributionPayload($payer))
-        ->assertSee('Contribution recorded.');
+        ->assertSee('Contribution recorded.')
+        ->assertSee('Date received');
 });
 
 it('shows the record contribution link only to permitted roles', function (GroupRole $role, bool $visible) {

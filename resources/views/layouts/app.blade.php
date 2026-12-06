@@ -29,6 +29,8 @@
 
             <!-- Page Content -->
             <main>
+                <x-flash-banner />
+
                 {{ $slot }}
             </main>
         </div>
