@@ -24,7 +24,7 @@ final class DecideLoanController extends Controller
             throw ValidationException::withMessages(['decision' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard')->with('status', match ($decision) {
+        return redirect()->route('loans.index')->with('banner', match ($decision) {
             ApprovalDecision::Approved => 'Approval recorded.',
             ApprovalDecision::Rejected => 'Loan request rejected.',
         });

@@ -70,8 +70,8 @@ it('records a requested loan for the requesting user\'s own member record', func
 
     $this->actingAs($user)
         ->post('/loans', loanHttpPayload())
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status');
+        ->assertRedirect(route('loans.index'))
+        ->assertSessionHas('banner');
 
     $this->assertDatabaseCount('loans', 1);
     $this->assertDatabaseHas('loans', [

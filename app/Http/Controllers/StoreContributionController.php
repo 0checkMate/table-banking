@@ -30,6 +30,6 @@ final class StoreContributionController extends Controller
             throw ValidationException::withMessages(['reference' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard')->with('status', 'Contribution recorded.');
+        return redirect()->route('contributions.create')->with('banner', 'Contribution recorded.');
     }
 }

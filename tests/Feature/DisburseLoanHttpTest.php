@@ -81,8 +81,8 @@ it('lets a treasurer disburse an approved loan', function () {
 
     $this->actingAs($treasurer)
         ->post("/loans/{$loan->id}/disbursement")
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status');
+        ->assertRedirect(route('loans.index'))
+        ->assertSessionHas('banner');
 
     $this->assertDatabaseHas('loans', ['id' => $loan->id, 'status' => LoanStatus::Disbursed->value]);
     $this->assertDatabaseHas('ledger_entries', [

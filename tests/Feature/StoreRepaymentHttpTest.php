@@ -91,8 +91,8 @@ it('lets a treasurer record a repayment', function () {
 
     $this->actingAs($treasurer)
         ->post("/loans/{$loan->id}/repayments", repaymentHttpPayload())
-        ->assertRedirect(route('dashboard'))
-        ->assertSessionHas('status', 'Repayment recorded.');
+        ->assertRedirect(route('loans.show', $loan))
+        ->assertSessionHas('banner', 'Repayment recorded.');
 
     $this->assertDatabaseHas('ledger_entries', [
         'loan_id' => $loan->id,
@@ -115,7 +115,7 @@ it('closes the loan when the payment settles the total owed', function () {
 
     $this->actingAs($treasurer)
         ->post("/loans/{$loan->id}/repayments", repaymentHttpPayload(['amount' => '1100.00']))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('loans.show', $loan));
 
     $this->assertDatabaseHas('loans', ['id' => $loan->id, 'status' => LoanStatus::Closed->value]);
 });
