@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CreateContributionController;
+use App\Http\Controllers\CreateGroupController;
 use App\Http\Controllers\CreateLoanController;
 use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShowLoanController;
 use App\Http\Controllers\StoreContributionController;
+use App\Http\Controllers\StoreGroupController;
 use App\Http\Controllers\StoreLoanController;
 use App\Http\Controllers\StoreRepaymentController;
 use App\Http\Controllers\SwitchGroupController;
@@ -25,6 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/groups/create', CreateGroupController::class)->name('groups.create');
+    Route::post('/groups', StoreGroupController::class)->name('groups.store');
     Route::get('/contributions/create', CreateContributionController::class)->name('contributions.create');
     Route::post('/contributions', StoreContributionController::class)->name('contributions.store');
     Route::get('/loans', ListLoansController::class)->name('loans.index');
