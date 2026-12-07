@@ -3,14 +3,17 @@
 use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateGroupController;
 use App\Http\Controllers\CreateLoanController;
+use App\Http\Controllers\CreateMemberController;
 use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
 use App\Http\Controllers\ListLoansController;
+use App\Http\Controllers\ListMembersController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShowLoanController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreGroupController;
 use App\Http\Controllers\StoreLoanController;
+use App\Http\Controllers\StoreMemberController;
 use App\Http\Controllers\StoreRepaymentController;
 use App\Http\Controllers\SwitchGroupController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +49,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/loans/{loan}/repayments', StoreRepaymentController::class)
         ->whereNumber('loan')
         ->name('loans.repay');
+    Route::get('/members', ListMembersController::class)->name('members.index');
+    Route::get('/members/create', CreateMemberController::class)->name('members.create');
+    Route::post('/members', StoreMemberController::class)->name('members.store');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 

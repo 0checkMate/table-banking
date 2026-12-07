@@ -25,6 +25,11 @@
                             {{ __('Loans') }}
                         </x-nav-link>
                     @endcan
+                    @can('manageMembers', App\Models\Member::class)
+                        <x-nav-link :href="route('members.index')" :active="request()->routeIs('members.*')">
+                            {{ __('Members') }}
+                        </x-nav-link>
+                    @endcan
                     @include('layouts.group-switcher', ['idSuffix' => 'desktop'])
                 </div>
             </div>
@@ -103,6 +108,11 @@
                     @can('viewAny', App\Models\Loan::class)
                         <x-responsive-nav-link :href="route('loans.index')" :active="request()->routeIs('loans.*')">
                             {{ __('Loans') }}
+                        </x-responsive-nav-link>
+                    @endcan
+                    @can('manageMembers', App\Models\Member::class)
+                        <x-responsive-nav-link :href="route('members.index')" :active="request()->routeIs('members.*')">
+                            {{ __('Members') }}
                         </x-responsive-nav-link>
                     @endcan
                     @include('layouts.group-switcher', ['idSuffix' => 'mobile'])
