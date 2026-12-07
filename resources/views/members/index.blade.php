@@ -8,6 +8,8 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                <x-input-error :messages="$errors->get('member')" class="mb-4" />
+
                 <div class="mb-4">
                     <a href="{{ route('members.create') }}" class="text-sm text-indigo-600 hover:text-indigo-900">
                         {{ __('Add a member') }}
@@ -30,7 +32,22 @@
                                 <td class="py-2 pe-4 whitespace-nowrap">{{ $member->phone }}</td>
                                 <td class="py-2 pe-4">{{ ucfirst($member->status->value) }}</td>
                                 <td class="py-2">
-                                    <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>
+                                    <div class="flex items-center gap-4">
+                                        <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>
+                                        @can('manageMembers', App\Models\Member::class)
+                                            <form method="POST" action="{{ route('members.status', $member) }}">
+                                                @csrf
+                                                @method('PUT')
+                                                @if ($member->status === App\Enums\MemberStatus::Active)
+                                                    <input type="hidden" name="status" value="exited">
+                                                    <button type="submit" class="text-red-600 hover:text-red-900">{{ __('Exit') }}</button>
+                                                @else
+                                                    <input type="hidden" name="status" value="active">
+                                                    <button type="submit" class="text-green-700 hover:text-green-900">{{ __('Reactivate') }}</button>
+                                                @endif
+                                            </form>
+                                        @endcan
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChangeMemberStatusController;
 use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateGroupController;
 use App\Http\Controllers\CreateLoanController;
@@ -60,6 +61,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/members/{member}', UpdateMemberController::class)
         ->whereNumber('member')
         ->name('members.update');
+    Route::put('/members/{member}/status', ChangeMemberStatusController::class)
+        ->whereNumber('member')
+        ->name('members.status');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 
