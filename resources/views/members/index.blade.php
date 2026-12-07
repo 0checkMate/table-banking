@@ -19,7 +19,8 @@
                         <tr class="text-left text-gray-500">
                             <th class="py-2 pe-4">{{ __('Name') }}</th>
                             <th class="py-2 pe-4">{{ __('Phone') }}</th>
-                            <th class="py-2">{{ __('Status') }}</th>
+                            <th class="py-2 pe-4">{{ __('Status') }}</th>
+                            <th class="py-2"><span class="sr-only">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -27,7 +28,10 @@
                             <tr>
                                 <td class="py-2 pe-4">{{ $member->name }}</td>
                                 <td class="py-2 pe-4 whitespace-nowrap">{{ $member->phone }}</td>
-                                <td class="py-2">{{ ucfirst($member->status->value) }}</td>
+                                <td class="py-2 pe-4">{{ ucfirst($member->status->value) }}</td>
+                                <td class="py-2">
+                                    <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
