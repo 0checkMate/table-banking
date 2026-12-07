@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\ChangeMemberStatusController;
 use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateGroupController;
 use App\Http\Controllers\CreateLoanController;
 use App\Http\Controllers\CreateMemberController;
 use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
+use App\Http\Controllers\EditMemberController;
 use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ListMembersController;
 use App\Http\Controllers\ProfileController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\StoreLoanController;
 use App\Http\Controllers\StoreMemberController;
 use App\Http\Controllers\StoreRepaymentController;
 use App\Http\Controllers\SwitchGroupController;
+use App\Http\Controllers\UpdateMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -52,6 +55,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/members', ListMembersController::class)->name('members.index');
     Route::get('/members/create', CreateMemberController::class)->name('members.create');
     Route::post('/members', StoreMemberController::class)->name('members.store');
+    Route::get('/members/{member}/edit', EditMemberController::class)
+        ->whereNumber('member')
+        ->name('members.edit');
+    Route::put('/members/{member}', UpdateMemberController::class)
+        ->whereNumber('member')
+        ->name('members.update');
+    Route::put('/members/{member}/status', ChangeMemberStatusController::class)
+        ->whereNumber('member')
+        ->name('members.status');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 
