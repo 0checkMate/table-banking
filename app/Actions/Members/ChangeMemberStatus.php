@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Members;
 
-use App\Enums\GroupRole;
+use App\Enums\GroupPermission;
 use App\Enums\LoanStatus;
 use App\Enums\MemberStatus;
 use App\Exceptions\MemberRejected;
@@ -12,6 +12,7 @@ use App\Models\Group;
 use App\Models\Loan;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\Members\ActiveAdminCount;
 use App\Support\CurrentGroup;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -21,6 +22,7 @@ final class ChangeMemberStatus
 {
     public function __construct(
         private readonly CurrentGroup $currentGroup,
+        private readonly ActiveAdminCount $adminCount,
     ) {}
 
     public function handle(Member $member, MemberStatus $status): Member
@@ -65,30 +67,16 @@ final class ChangeMemberStatus
             throw new MemberRejected('An exit is refused while the member has an open loan.');
         }
 
-        if ($member->user_id === null || ! $this->isAdmin($member->user_id, $groupId)) {
+        if ($member->user_id === null || ! $this->holdsAssignPermission($member->user_id, $groupId)) {
             return;
         }
 
-        $otherActiveUserIds = Member::query()
-            ->where('status', MemberStatus::Active)
-            ->whereNotNull('user_id')
-            ->whereKeyNot($member->id)
-            ->pluck('user_id');
-
-        foreach ($otherActiveUserIds as $userId) {
-            if ($this->isAdmin((int) $userId, $groupId)) {
-                return;
-            }
+        if ($this->adminCount->excluding($member) === 0) {
+            throw new MemberRejected('The last active admin cannot exit the group.');
         }
-
-        throw new MemberRejected('The last active admin cannot exit the group.');
     }
 
-    /**
-     * The one accepted role-name check (decision 7). Replace with the roles.assign
-     * permission when that permission exists.
-     */
-    private function isAdmin(int $userId, int $groupId): bool
+    private function holdsAssignPermission(int $userId, int $groupId): bool
     {
         $registrar = app(PermissionRegistrar::class);
         $previousTeamId = $registrar->getPermissionsTeamId();
@@ -98,14 +86,8 @@ final class ChangeMemberStatus
 
             $user = User::query()->find($userId);
 
-            if ($user === null) {
-                return false;
-            }
-
-            $user->unsetRelation('roles');
-            $user->unsetRelation('permissions');
-
-            return $user->hasRole(GroupRole::Admin->value);
+            return $user !== null
+                && $user->checkPermissionTo(GroupPermission::AssignRoles->value);
         } finally {
             $registrar->setPermissionsTeamId($previousTeamId);
         }

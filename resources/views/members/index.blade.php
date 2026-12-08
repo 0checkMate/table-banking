@@ -22,6 +22,10 @@
                             <th class="py-2 pe-4">{{ __('Name') }}</th>
                             <th class="py-2 pe-4">{{ __('Phone') }}</th>
                             <th class="py-2 pe-4">{{ __('Status') }}</th>
+                            @if ($showAccess)
+                                <th class="py-2 pe-4">{{ __('Login') }}</th>
+                                <th class="py-2 pe-4">{{ __('Role') }}</th>
+                            @endif
                             <th class="py-2"><span class="sr-only">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
@@ -31,6 +35,10 @@
                                 <td class="py-2 pe-4">{{ $member->name }}</td>
                                 <td class="py-2 pe-4 whitespace-nowrap">{{ $member->phone }}</td>
                                 <td class="py-2 pe-4">{{ ucfirst($member->status->value) }}</td>
+                                @if ($showAccess)
+                                    <td class="py-2 pe-4">{{ $member->user_id === null ? __('Not linked') : __('Linked') }}</td>
+                                    <td class="py-2 pe-4">{{ $member->user_id === null ? '' : ucfirst((string) $member->user?->getRoleNames()->first()) }}</td>
+                                @endif
                                 <td class="py-2">
                                     <div class="flex items-center gap-4">
                                         <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>

@@ -13,4 +13,5 @@ enum GroupPermission: string
     case RecordRepayment = 'loans.record_repayment';
     case ViewRepayments = 'loans.view_repayments';
     case ManageMembers = 'members.manage';
+    case AssignRoles = 'roles.assign';
 }

@@ -113,3 +113,24 @@ it('grants member management by role', function (GroupRole $role, bool $allowed)
     'secretary' => [GroupRole::Secretary, true],
     'member' => [GroupRole::Member, false],
 ]);
+
+it('grants role assignment by role', function (GroupRole $role, bool $allowed) {
+    $group = Group::factory()->create();
+    $user = User::factory()->create();
+
+    setPermissionsTeamId($group->id);
+    $user->assignRole($role->value);
+
+    expect($user->hasPermissionTo(GroupPermission::AssignRoles->value))->toBe($allowed);
+})->with([
+    'admin' => [GroupRole::Admin, true],
+    'treasurer' => [GroupRole::Treasurer, false],
+    'secretary' => [GroupRole::Secretary, false],
+    'member' => [GroupRole::Member, false],
+]);
+
+it('provisions the role assignment permission for a new group', function () {
+    Group::factory()->create();
+
+    expect(Permission::where('name', 'roles.assign')->count())->toBe(1);
+});
