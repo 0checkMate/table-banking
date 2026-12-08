@@ -20,4 +20,13 @@ final class MemberPolicy
 
         return $user->hasPermissionTo(GroupPermission::ManageMembers->value);
     }
+
+    public function assignRoles(User $user): bool
+    {
+        if ($this->currentGroup->id() === null) {
+            return false;
+        }
+
+        return $user->hasPermissionTo(GroupPermission::AssignRoles->value);
+    }
 }
