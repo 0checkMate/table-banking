@@ -20,4 +20,13 @@ final class LedgerEntryPolicy
 
         return $user->hasPermissionTo(GroupPermission::RecordContribution->value);
     }
+
+    public function viewCashPosition(User $user): bool
+    {
+        if ($this->currentGroup->id() === null) {
+            return false;
+        }
+
+        return $user->hasPermissionTo(GroupPermission::ViewCashPosition->value);
+    }
 }
