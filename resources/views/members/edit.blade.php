@@ -33,6 +33,43 @@
                         <a href="{{ route('members.index') }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Cancel') }}</a>
                     </div>
                 </form>
+
+                @if ($canAssign)
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        @if ($member->user_id === null)
+                            <form method="POST" action="{{ route('members.login', $member) }}" class="space-y-4">
+                                @csrf
+                                @method('PUT')
+
+                                <div>
+                                    <x-input-label for="email" :value="__('Registered email address')" />
+                                    <x-text-input id="email" name="email" type="email"
+                                                  class="mt-1 block w-full" maxlength="255" required />
+                                    <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                                </div>
+
+                                <x-primary-button>{{ __('Link login') }}</x-primary-button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('members.role', $member) }}" class="space-y-4">
+                                @csrf
+                                @method('PUT')
+
+                                <div>
+                                    <x-input-label for="role" :value="__('Role')" />
+                                    <select id="role" name="role" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                                        @foreach (App\Enums\GroupRole::cases() as $role)
+                                            <option value="{{ $role->value }}" @selected($role->value === $currentRole)>{{ ucfirst($role->value) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-input-error :messages="$errors->get('role')" class="mt-2" />
+                                </div>
+
+                                <x-primary-button>{{ __('Assign role') }}</x-primary-button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     </div>
