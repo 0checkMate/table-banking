@@ -18,8 +18,8 @@ final class ListMembersController extends Controller
         $query = Member::query()->orderBy('name');
 
         $members = $showAccess
-            ? $query->with(['user:id', 'user.roles'])->get(['id', 'name', 'phone', 'status', 'user_id'])
-            : $query->get(['id', 'name', 'phone', 'status']);
+            ? $query->with(['user:id', 'user.roles'])->get(['id', 'group_id', 'name', 'phone', 'status', 'user_id'])
+            : $query->get(['id', 'group_id', 'name', 'phone', 'status', 'user_id']);
 
         return view('members.index', [
             'members' => $members,

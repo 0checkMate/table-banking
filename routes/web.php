@@ -15,6 +15,7 @@ use App\Http\Controllers\ListLoansController;
 use App\Http\Controllers\ListMembersController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShowLoanController;
+use App\Http\Controllers\ShowMemberStatementController;
 use App\Http\Controllers\StoreContributionController;
 use App\Http\Controllers\StoreGroupController;
 use App\Http\Controllers\StoreLoanController;
@@ -71,6 +72,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/members/{member}/role', AssignRoleController::class)
         ->whereNumber('member')
         ->name('members.role');
+    Route::get('/members/{member}/statement', ShowMemberStatementController::class)
+        ->whereNumber('member')
+        ->name('members.statement');
     Route::put('/current-group', SwitchGroupController::class)->name('current-group.update');
 });
 

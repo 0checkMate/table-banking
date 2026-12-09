@@ -32,6 +32,7 @@ final class DashboardFigures
     /**
      * @return array{
      *     currency: string,
+     *     member_id: int,
      *     savings: int,
      *     available_limit: int,
      *     loans: list<array{id: int, principal: int, term_months: int, total_remaining: int}>,
@@ -72,6 +73,7 @@ final class DashboardFigures
 
         return [
             'currency' => $member->group->currency,
+            'member_id' => $member->id,
             'savings' => $this->loanLimit->savings($member),
             'available_limit' => $this->loanLimit->available($member),
             'loans' => $loans,

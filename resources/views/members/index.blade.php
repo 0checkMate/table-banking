@@ -42,6 +42,9 @@
                                 <td class="py-2">
                                     <div class="flex items-center gap-4">
                                         <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>
+                                        @can('viewStatement', $member)
+                                            <a href="{{ route('members.statement', $member) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Statement') }}</a>
+                                        @endcan
                                         @can('manageMembers', App\Models\Member::class)
                                             <form method="POST" action="{{ route('members.status', $member) }}">
                                                 @csrf
