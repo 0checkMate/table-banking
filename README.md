@@ -1,58 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Table Banking Ledger
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-group record-keeping system for table banking groups (chamas): members, contributions, loans with interest, repayments and member statements.
 
-## About Laravel
+It is a **ledger, not a bank or wallet**. Real money stays in the group's own accounts (bank, M-Pesa, cash). The application records and calculates.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Dashboard as admin](docs/screenshots/dashboard-admin.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Status
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+A working MVP. Dividends, penalties and M-Pesa automation are deliberately out of scope (see [Post-MVP](#post-mvp)).
 
-## Learning Laravel
+## Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Layer | Choice |
+| --- | --- |
+| Framework | Laravel 13 (developed on PHP 8.5, declared floor PHP ^8.3) |
+| Database | MySQL |
+| Frontend | Blade, Tailwind, Alpine.js (Laravel Breeze) |
+| Authentication | Laravel Breeze |
+| Authorisation | spatie/laravel-permission in teams mode (one team per group) |
+| Phone numbers | propaganistas/laravel-phone (E.164, default region KE) |
+| Tests | Pest, 775 tests |
+| Formatting | Laravel Pint |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## What it does
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Groups.** Any registered user can create a group and becomes its admin. A user may belong to several groups and switch between them.
+- **Members.** Add, edit, exit and reactivate members. Phone numbers are normalised to E.164 and unique per group. Members are never deleted.
+- **Logins and roles.** An admin links a registered account to a member by email and assigns one role per member.
+- **Contributions.** Recorded from the M-Pesa message or cash receipt, with the transaction code as the reference.
+- **Loans.** A member requests a loan for themselves. Approval needs a quorum of distinct approvers (default 2, borrower excluded). A treasurer disburses. Repayments apply interest first, then principal, to the oldest unpaid instalment.
+- **Loan limit.** Three times savings, less outstanding principal.
+- **Dashboard.** Each member sees their own savings, available limit and balances. Group-wide figures are shown only to roles that hold the permission.
+- **Statements.** A read-only page per member: ledger entries in date order, then loans with the amount still owed.
 
-## Agentic Development
+![Loan list](docs/screenshots/loans.png)
+![Loan detail](docs/screenshots/loan-detail.png)
+![Member statement](docs/screenshots/statement.png)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Roles and permissions
+
+Authorisation is always checked against permissions, never role names. Roles are bundles of permissions, provisioned per group.
+
+| Permission | Admin | Treasurer | Secretary | Member |
+| --- | :-: | :-: | :-: | :-: |
+| Request a loan | yes | yes | yes | yes |
+| Approve or reject a loan | yes | yes | yes | |
+| Disburse a loan | | yes | | |
+| Record a contribution | yes | yes | | |
+| Record a repayment | yes | yes | | |
+| View repayment history | yes | yes | | |
+| View group cash position | yes | yes | | |
+| View any member's statement | yes | yes | | |
+| Manage members | yes | | yes | |
+| Assign roles and link logins | yes | | | |
+
+Separation of duties is built in: the borrower cannot approve, disburse or record repayments on their own loan, and the secretary, who can approve loans, cannot grant roles.
+
+## Design principles
+
+- **Money is stored as integer minor units, rates as basis points.** There are no floats anywhere.
+- **The ledger is append-only.** Corrections are reversing entries. Update and delete are blocked at the model level.
+- **Every tenant table carries `group_id`.** A global scope fails closed: with no current group, queries return nothing.
+- **One definition per rule.** Loan limit, cash position, loan balance and the active-administrator count each live in a single service that every caller uses.
+- **Writes that move money run in a transaction.** Disbursement locks the group row, then the loan row, so the loan table and the ledger cannot disagree.
+- **Data minimisation** (Kenya Data Protection Act). No national ID numbers are stored. The loan list shows no balances or repayment history. Phone numbers are visible only to member managers.
+
+The reasoning for the main decisions is recorded as Architecture Decision Records in [`docs/decisions`](docs/decisions) (0001 to 0024).
+
+## Local setup
+
+Requirements: PHP 8.3 or newer, Composer, Node.js and npm, MySQL.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/0checkMate/table-banking.git
+cd table-banking
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Create two MySQL databases, `table_banking` and `table_banking_test`, and a user with access to both. Set `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `.env`. Never commit `.env`.
 
-## Contributing
+```bash
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+After upgrading an existing installation, run `php artisan groups:provision-roles` so that every group receives any newly added permission. Until then the new permission is simply absent and the guard fails closed.
 
-## Code of Conduct
+### Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+./vendor/bin/pest
+./vendor/bin/pint --test
+```
 
-## Security Vulnerabilities
+The test suite uses `table_banking_test` and never touches the development database.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Demo data
 
-## License
+`migrate:fresh --seed` creates one synthetic group, "Demo Chama", with five accounts and a spread of loan states (requested, approved, disbursed and closed):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Account | Role |
+| --- | --- |
+| admin@demo.test | Admin |
+| treasurer@demo.test | Treasurer |
+| secretary@demo.test | Secretary |
+| member@demo.test | Member |
+| member2@demo.test | Member |
+
+The demo password is not published. Ask the maintainer for it. All demo data is synthetic. The seeder refuses to run in production.
+
+To try the full workflow from nothing: register, create a group, add members, link their logins, then request, approve, disburse and repay a loan.
+
+## Known limitations
+
+- **Timezone is UTC.** Between 00:00 and 03:00 Nairobi time, "today" is the previous day (ADR 0013). The fix is a single configuration change, held back until a real group needs it.
+- **Demo disbursements are dated today,** so overdue loans cannot be demonstrated. Penalties do not exist yet.
+- **The treasurer has no navigation link to member statements.** The permission and the page exist, but the members list needs a different permission. A statements index is the planned fix.
+- **A repayment cannot yet be reversed** through the interface. The reversal design is not complete.
+- **There is no "unlink login" action,** and linking has no consent or expiry step (ADR 0020). Emailed invitations are the planned replacement.
+- **Lists are not paginated.** This suits groups of tens of members.
+- **Concurrency.** Correctness is designed in (row locks, unique indexes) and tested where deterministic. Load testing is deferred.
+
+## Post-MVP
+
+1. Dividends (the interest paid per repayment is already stored as their source)
+2. Penalties and write-offs
+3. Repayment reversals
+4. Emailed, signed invitations to join a group
+5. Statements index for the treasurer, with filters and export
+6. M-Pesa statement import, then Daraja C2B and STK Push
+7. Group settings screen (currency, interest, approvals required)
+8. Audit log and static analysis (Larastan)
+
+## Licence
+
+MIT.
