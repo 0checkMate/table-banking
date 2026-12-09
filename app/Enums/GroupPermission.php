@@ -15,4 +15,5 @@ enum GroupPermission: string
     case ManageMembers = 'members.manage';
     case AssignRoles = 'roles.assign';
     case ViewCashPosition = 'ledger.view_cash_position';
+    case ViewStatements = 'members.view_statements';
 }
