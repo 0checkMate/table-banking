@@ -5,8 +5,11 @@ declare(strict_types=1);
 use App\Enums\GroupRole;
 use App\Enums\LedgerDirection;
 use App\Enums\LedgerEntryType;
+use App\Enums\LoanStatus;
 use App\Models\Group;
 use App\Models\LedgerEntry;
+use App\Models\Loan;
+use App\Models\LoanInstallment;
 use App\Models\Member;
 use App\Models\User;
 use App\Support\CurrentGroup;
@@ -103,13 +106,13 @@ function dashboardPagePipeline(Group $group): void
     $borrower = Member::factory()->for($group)->create();
 
     foreach ([
-        \App\Enums\LoanStatus::Requested,
-        \App\Enums\LoanStatus::Requested,
-        \App\Enums\LoanStatus::Requested,
-        \App\Enums\LoanStatus::Approved,
-        \App\Enums\LoanStatus::Approved,
+        LoanStatus::Requested,
+        LoanStatus::Requested,
+        LoanStatus::Requested,
+        LoanStatus::Approved,
+        LoanStatus::Approved,
     ] as $status) {
-        \App\Models\Loan::factory()->create([
+        Loan::factory()->create([
             'member_id' => $borrower->id,
             'status' => $status,
         ]);
@@ -213,11 +216,11 @@ it('never shows another member\'s savings to an ordinary member', function () {
 it('shows the amount still owed on the viewer\'s own disbursed loan', function () {
     [$user, , $member] = dashboardPageViewer(GroupRole::Member);
 
-    $loan = \App\Models\Loan::factory()->create([
+    $loan = Loan::factory()->create([
         'member_id' => $member->id,
-        'status' => \App\Enums\LoanStatus::Disbursed,
+        'status' => LoanStatus::Disbursed,
     ]);
-    \App\Models\LoanInstallment::factory()->create(['loan_id' => $loan->id]);
+    LoanInstallment::factory()->create(['loan_id' => $loan->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
