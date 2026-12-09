@@ -47,6 +47,10 @@
                     </div>
 
                     <div class="border-t border-gray-100 p-6 text-sm text-gray-900">
+                        <a href="{{ route('members.statement', $figures['member_id']) }}" class="font-medium text-indigo-600 hover:text-indigo-800">{{ __('Your statement') }}</a>
+                    </div>
+
+                    <div class="border-t border-gray-100 p-6 text-sm text-gray-900">
                         @if (count($figures['loans']) === 0)
                             <p class="text-gray-600">{{ __('You have no disbursed loans.') }}</p>
                         @else

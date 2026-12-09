@@ -194,6 +194,7 @@ it('exposes exactly the approved set of figures and nothing else', function () {
         'cash_position',
         'currency',
         'loans',
+        'member_id',
         'savings',
     ]);
 });
