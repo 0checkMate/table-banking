@@ -1,0 +1,24 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+
+node_modules
+vendor
+
+.phpunit.cache
+coverage
+
+public/build
+
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+
+public/hot
+
+# Exclude locally generated Laravel manifests
+bootstrap/cache/*.php
