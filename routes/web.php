@@ -6,6 +6,7 @@ use App\Http\Controllers\CreateContributionController;
 use App\Http\Controllers\CreateGroupController;
 use App\Http\Controllers\CreateLoanController;
 use App\Http\Controllers\CreateMemberController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DecideLoanController;
 use App\Http\Controllers\DisburseLoanController;
 use App\Http\Controllers\EditMemberController;
@@ -27,9 +28,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
