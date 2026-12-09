@@ -20,6 +20,7 @@ enum GroupRole: string
             self::Admin => [
                 GroupPermission::ManageMembers,
                 GroupPermission::AssignRoles,
+                GroupPermission::ViewCashPosition,
                 GroupPermission::RecordContribution,
                 GroupPermission::RecordRepayment,
                 GroupPermission::ViewRepayments,
@@ -27,6 +28,7 @@ enum GroupRole: string
                 GroupPermission::RequestLoan,
             ],
             self::Treasurer => [
+                GroupPermission::ViewCashPosition,
                 GroupPermission::RecordContribution,
                 GroupPermission::RecordRepayment,
                 GroupPermission::ViewRepayments,
