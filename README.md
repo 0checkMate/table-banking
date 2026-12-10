@@ -15,12 +15,12 @@ A working MVP. Dividends, penalties and M-Pesa automation are deliberately out o
 | Layer | Choice |
 | --- | --- |
 | Framework | Laravel 13 (developed on PHP 8.5, declared floor PHP ^8.3) |
-| Database | MySQL |
+| Database | MySQL (local development and CI); TiDB Serverless (hosted demo) |
 | Frontend | Blade, Tailwind, Alpine.js (Laravel Breeze) |
 | Authentication | Laravel Breeze |
 | Authorisation | spatie/laravel-permission in teams mode (one team per group) |
 | Phone numbers | propaganistas/laravel-phone (E.164, default region KE) |
-| Tests | Pest, 775 tests |
+| Tests | Pest, 779 tests |
 | Formatting | Laravel Pint |
 
 ## What it does
@@ -100,6 +100,16 @@ After upgrading an existing installation, run `php artisan groups:provision-role
 
 The test suite uses `table_banking_test` and never touches the development database.
 
+Continuous integration (GitHub Actions) runs Pint, `composer audit` and the Pest suite against MySQL on PHP 8.3 and 8.5.
+
+## Hosted demo
+
+The application is deployed as a Docker image on Render, backed by TiDB Serverless (MySQL-compatible), at **https://table-banking-vjvc.onrender.com**.
+
+- **First load is slow.** The free tier sleeps after 15 minutes of inactivity, so the first request can take about a minute to wake the service.
+- **New registrations cannot verify their email.** Mail is not configured on the hosted demo, so a newly registered account cannot pass email verification. Use the demo accounts below, which are already verified.
+- **Proxy trust.** The container trusts forwarded headers from any proxy (`trustProxies(at: '*')`), which is correct only because Render's proxy is the sole entry point. If the image is run on a directly exposed port, restrict this first. Making it environment-driven is on the hardening list.
+
 ## Demo data
 
 `migrate:fresh --seed` creates one synthetic group, "Demo Chama", with five accounts and a spread of loan states (requested, approved, disbursed and closed):
@@ -112,7 +122,7 @@ The test suite uses `table_banking_test` and never touches the development datab
 | member@demo.test | Member |
 | member2@demo.test | Member |
 
-The demo password is not published. Ask the maintainer for it. All demo data is synthetic. The seeder refuses to run in production.
+The demo password is not published. Ask the maintainer for it. All demo data is synthetic. The seeder refuses to run in production, so the hosted demo was seeded once from a development machine.
 
 To try the full workflow from nothing: register, create a group, add members, link their logins, then request, approve, disburse and repay a loan.
 
@@ -124,6 +134,7 @@ To try the full workflow from nothing: register, create a group, add members, li
 - **A repayment cannot yet be reversed** through the interface. The reversal design is not complete.
 - **There is no "unlink login" action,** and linking has no consent or expiry step (ADR 0020). Emailed invitations are the planned replacement.
 - **Lists are not paginated.** This suits groups of tens of members.
+- **Hosted-demo database.** The hosted demo runs on TiDB Serverless rather than MySQL. The automated suite runs against MySQL only; the loan workflow was walked through by hand on TiDB.
 - **Concurrency.** Correctness is designed in (row locks, unique indexes) and tested where deterministic. Load testing is deferred.
 
 ## Post-MVP
